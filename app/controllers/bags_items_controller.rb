@@ -10,7 +10,7 @@ class BagsItemsController < ApplicationController
    render json: @item, status: :ok
   end
   def create_params
-    params.permit(:product_id, :color, :size)
+    params.permit(:product_id, :size)
   end
   def update_params
     params.permit(:quantity)

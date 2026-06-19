@@ -22,4 +22,12 @@ class User < ApplicationRecord
   has_many :orders, dependent: :destroy
 
   enum :role, { Repartidor: "Delivery", Admin: "Admin", Cliente: "Cliente" }
+
+  after_create :create_user_bag
+
+  private
+
+  def create_user_bag
+    create_bag!
+  end
 end

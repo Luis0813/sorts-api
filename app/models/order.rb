@@ -16,7 +16,6 @@
 class Order < ApplicationRecord
   belongs_to :user
   has_many :order_product
-  has_many :order_image
   has_many :products, through: :order_product
      enum status: {
     Pendiente: 0,

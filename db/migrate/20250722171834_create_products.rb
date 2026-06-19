@@ -4,6 +4,7 @@ class CreateProducts < ActiveRecord::Migration[7.2]
       t.string :name
       t.text :description
       t.float :base_price
+      t.text :image
       t.timestamps
     end
   end

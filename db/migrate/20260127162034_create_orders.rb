@@ -7,6 +7,7 @@ class CreateOrders < ActiveRecord::Migration[7.2]
       t.string :number
       t.string :payment_method
       t.string :message
+      t.text :image
 
       t.timestamps
     end

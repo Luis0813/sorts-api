@@ -1,11 +1,12 @@
 class OrdersController < ApplicationController
   before_action :authenticate_user!
+
   def index
     page = params[:page] || 1
     per = params[:per] || 10
 
     orders = current_user.orders
-      .includes(order_product: { product: :image})
+      .includes(order_product: :product)
       .page(page).per(per)
 
     order_json = orders.map do |order|
@@ -16,9 +17,8 @@ class OrdersController < ApplicationController
           name: product.name,
           description: product.description,
           price: product.price,
-          images: product.images.map { |img| { url: img.url } },
+          images: product.image.present? ? [ { url: product.image } ] : [],
           quantity: op.quantity,
-          color: op.color,
           size: op.size
         }
       end
@@ -37,24 +37,48 @@ class OrdersController < ApplicationController
 
     render json: order_json
   end
-  def create
-    @image = Image.create!(params[:image])
-    @order = Order.create!(create_params.merge(user_id: current_user.id))
-    @total = 0
-    params[:products].each do |product|
-      @product = Product.find(product[:product_id])
-      @total += @product[:price]
-      OrderProduct.create!(order_id: @order.id, product_id: product[:product_id], quantity: product[:quantity], color: product[:color], size: product[:size])
-    end
-    @order.update!(total: @total)
-    @image = OrderImage.create!(order_id: @order.id, image_id: @image.id)
 
-    if current_user.bag
-        BagItem.connection.execute("DELETE FROM bag_items WHERE bag_id = #{current_user.bag.id}")
+  def create
+    image_url = nil
+    if params[:image].present?
+      image_url = if params[:image].is_a?(String)
+        params[:image]
+      elsif params[:image].is_a?(Hash) && params[:image][:url].present?
+        params[:image][:url]
+      end
     end
-   render json: @order, status: :created
+
+    @order = Order.new(create_params.merge(user_id: current_user.id))
+    @order.image = image_url if image_url
+
+    ActiveRecord::Base.transaction do
+      @order.save!
+      @total = 0
+      params[:products].each do |product|
+        @product = Product.find(product[:product_id])
+        @total += @product.price * product[:quantity].to_i
+        OrderProduct.create!(
+          order_id: @order.id,
+          product_id: product[:product_id],
+          quantity: product[:quantity],
+          size: product[:size]
+        )
+      end
+      @order.update!(total: @total)
+
+      if current_user.bag
+        current_user.bag.bag_items.destroy_all
+      end
+    end
+
+    render json: @order, status: :created
+  rescue StandardError => e
+    render json: { error: e.message }, status: :unprocessable_entity
   end
+
+  private
+
   def create_params
-    params.permit(:message, :payment_method, :status,)
+    params.permit(:message, :payment_method, :status)
   end
 end

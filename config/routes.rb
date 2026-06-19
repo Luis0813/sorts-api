@@ -13,17 +13,15 @@ devise_for :users,
   get "up" => "rails/health#show", as: :rails_health_check
   resources :products, only: [ :index, :show, :create ]
   resources :categories, only: [ :index, :create ]
-  resources :sections, only: [ :index, :create ]
   resources :bags, only: [ :index, :create ]
   resources :bags_items, only: [ :create, :update ]
   resources :orders, only: [ :index, :create ]
-  resources :images, only: [ :create, :destroy ]
 
   get "user/verify", to: "users#verify"
 
 
-    # Defines the root path route ("/")
-    get "products/:id/sizes", to: "products#sizes_by_color"
+    get "sizes", to: "products#all_sizes"
+    post "sizes", to: "products#create_size"
 
   # root "posts#index"
 end
