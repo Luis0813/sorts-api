@@ -1,0 +1,18 @@
+# == Schema Information
+#
+# Table name: product_images
+#
+#  id         :bigint           not null, primary key
+#  product_id :bigint           not null
+#  image_id   :bigint           not null
+#  created_at :datetime         not null
+#  updated_at :datetime         not null
+#
+
+one:
+  product: one
+  image: one
+
+two:
+  product: two
+  image: two

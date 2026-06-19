@@ -1,0 +1,2 @@
+DATABASE_URL: postgres://root:ferchis*@localhost:5432/streetLevel
+devise_jwt_secret_key: 6d3a8696e3ed3fa848152087d7ee38d0c42213c07f3667c57910ae9124ff3ec2c8e739cb3fb4e374e6de3eb4357b3d7d91107f8e863703df7315e566a8bb34d5

@@ -1,0 +1,27 @@
+# == Schema Information
+#
+# Table name: variants
+#
+#  id         :bigint           not null, primary key
+#  product_id :bigint           not null
+#  color_id   :bigint           not null
+#  size_id    :bigint           not null
+#  price      :decimal(, )
+#  stock      :integer
+#  created_at :datetime         not null
+#  updated_at :datetime         not null
+#
+
+one:
+  product: one
+  color: one
+  size: one
+  price: 9.99
+  stock: 1
+
+two:
+  product: two
+  color: two
+  size: two
+  price: 9.99
+  stock: 1

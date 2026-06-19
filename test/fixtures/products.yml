@@ -1,0 +1,25 @@
+# == Schema Information
+#
+# Table name: products
+#
+#  id          :bigint           not null, primary key
+#  name        :string
+#  description :text
+#  base_price  :float
+#  created_at  :datetime         not null
+#  updated_at  :datetime         not null
+#  sex         :string
+#  price       :float
+#  category_id :bigint           not null
+#  section_id  :bigint           not null
+#
+
+one:
+  name: MyString
+  description: MyText
+  base_price: 1.5
+
+two:
+  name: MyString
+  description: MyText
+  base_price: 1.5
