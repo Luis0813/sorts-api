@@ -25,7 +25,7 @@ gem "bootsnap", require: false
 
 gem "blueprinter"
 # Authentication
-gem "devise-jwt", "~> 0.11.0"
+gem "devise-jwt", "~> 0.13.0"
 gem "devise"
 # Use Active Storage variants [https://guides.rubyonrails.org/active_storage_overview.html#transforming-images]
 # gem "image_processing", "~> 1.2"
