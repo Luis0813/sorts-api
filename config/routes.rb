@@ -16,12 +16,11 @@ devise_for :users,
   resources :bags, only: [ :index, :create ]
   resources :bags_items, only: [ :create, :update ]
   resources :orders, only: [ :index, :create ]
+  resource :app_config, only: [ :show, :update ]
 
   get "user/verify", to: "users#verify"
-
-
-    get "sizes", to: "products#all_sizes"
-    post "sizes", to: "products#create_size"
+  get "variant_labels", to: "products#all_variant_labels"
+  get "dashboard", to: "dashboard#index"
 
   # root "posts#index"
 end

@@ -19,6 +19,7 @@ class User < ApplicationRecord
          :jwt_authenticatable, jwt_revocation_strategy: self
 
   has_one :bag, dependent: :destroy
+  has_one :app_config, dependent: :destroy
   has_many :orders, dependent: :destroy
 
   enum :role, { Repartidor: "Delivery", Admin: "Admin", Cliente: "Cliente" }

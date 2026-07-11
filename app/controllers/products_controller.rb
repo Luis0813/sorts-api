@@ -1,22 +1,23 @@
 class ProductsController < ApplicationController
   def index
     filtered_products = if params[:category_id].present? && params[:category_id] != "null"
-      Product.includes(variants: :size).where(category_id: params[:category_id])
+      Product.includes(:variants).where(category_id: params[:category_id])
     else
-      Product.includes(variants: :size).all
+      Product.includes(:variants).all
     end
 
     products_json = filtered_products.map do |product|
       images = product.image.present? ? [ { image: { url: product.image } } ] : []
-      size_groups = product.variants.group_by(&:size)
 
-      sizes_with_stock = size_groups.map do |size, variants|
+      variants_data = product.variants.map do |variant|
         {
-          id: size.id,
-          label: size.label,
-          stock: variants.sum(&:stock)
+          id: variant.id,
+          label: variant.label,
+          price: variant.price,
+          stock: variant.stock
         }
       end
+
       {
         id: product.id,
         name: product.name,
@@ -24,9 +25,7 @@ class ProductsController < ApplicationController
         description: product.description,
         price: product.price,
         category_id: product.category_id,
-        variants: {
-          sizes: sizes_with_stock
-        }
+        variants: variants_data
       }
     end
 
@@ -39,11 +38,9 @@ class ProductsController < ApplicationController
 
       if product_params[:variants].present?
         product_params[:variants].each do |variant_item|
-          size = Size.find_or_create_by!(label: variant_item[:size])
-          
           Variant.create!(
             product: product,
-            size: size,
+            label: variant_item[:label],
             price: variant_item[:price],
             stock: variant_item[:stock].present? ? variant_item[:stock] : 999
           )
@@ -57,22 +54,23 @@ class ProductsController < ApplicationController
   end
 
   def show
-    product = Product.includes(variants: :size).find_by(id: params[:id])
+    product = Product.includes(:variants).find_by(id: params[:id])
 
     if product
       available_variants = product.variants.select { |v| v.stock.to_i > 0 }
 
-      size = available_variants.map(&:size).uniq.map { |s| { id: s.id, name: s.label } }
+      variants_list = product.variants.map do |v|
+        { id: v.id, label: v.label, price: v.price, stock: v.stock }
+      end
+
       images = product.image.present? ? [ { image: { url: product.image } } ] : []
-      variants_data = product.variants.map { |v| { size_id: v.size_id, stock: v.stock } }
 
       render json: {
         id: product.id,
         name: product.name,
         description: product.description,
         price: product.price,
-        sizes: size,
-        variants: variants_data,
+        variants: variants_list,
         images: images
       }
     else
@@ -80,15 +78,9 @@ class ProductsController < ApplicationController
     end
   end
 
-  def all_sizes
-    render json: Size.all
-  end
-
-  def create_size
-    size = Size.create!(label: params[:label])
-    render json: size, status: :created
-  rescue StandardError => e
-    render json: { error: e.message }, status: :unprocessable_entity
+  def all_variant_labels
+    labels = Variant.distinct.pluck(:label).map.with_index { |label, i| { id: i + 1, label: label } }
+    render json: labels
   end
 
   private
@@ -100,7 +92,7 @@ class ProductsController < ApplicationController
       :price,
       :category_id,
       :image,
-      variants: [ :size, :price, :stock ]
+      variants: [ :label, :price, :stock ]
     )
   end
 end

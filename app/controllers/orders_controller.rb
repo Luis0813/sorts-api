@@ -19,7 +19,8 @@ class OrdersController < ApplicationController
           price: product.price,
           images: product.image.present? ? [ { url: product.image } ] : [],
           quantity: op.quantity,
-          size: op.size
+          size: op.size,
+          color: op.color
         }
       end
 
@@ -61,7 +62,8 @@ class OrdersController < ApplicationController
           order_id: @order.id,
           product_id: product[:product_id],
           quantity: product[:quantity],
-          size: product[:size]
+          size: product[:size],
+          color: product[:color]
         )
       end
       @order.update!(total: @total)
