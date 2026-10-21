@@ -46,5 +46,5 @@ group :development, :test do
   gem "rubocop-rails-omakase", require: false
 end
 gem "rack-cors"
-gem "jwt", "~> 3.1"
+gem "jwt", "~> 3.2"
 gem "bcrypt"
